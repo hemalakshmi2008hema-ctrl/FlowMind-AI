@@ -7,7 +7,7 @@ from services.traffic_service import get_traffic_data
 
 
 def explain_prediction():
-
+    
     traffic_data = get_traffic_data()
     df = pd.DataFrame(traffic_data)
 

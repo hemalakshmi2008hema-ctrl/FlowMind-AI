@@ -10,6 +10,7 @@ from services.diagnosis_service import diagnose_traffic
 from services.optimization_service import optimize_route
 from services.explanation_service import explain_prediction
 from services.simulation_service import simulate_intervention
+from services.forecast_service import generate_forecast
 
 app = FastAPI(
     title="FlowMind AI",
@@ -75,6 +76,24 @@ def predict_traffic():
 
     return {"predictions": results}
 
+@app.get("/forecast")
+def forecast_traffic():
+
+    print("FORECAST API WAS CALLED", flush=True)
+
+    try:
+        result = generate_forecast()
+
+        print("FORECAST COMPLETED SUCCESSFULLY", flush=True)
+
+        return result
+
+    except Exception as e:
+
+        print("FORECAST ERROR:", repr(e), flush=True)
+
+        raise
+    
 @app.get("/diagnose")
 def diagnose_all_traffic():
 
