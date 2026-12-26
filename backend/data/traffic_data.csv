@@ -1,0 +1,9 @@
+road_id,road_name,vehicle_count,avg_speed,road_capacity,queue_length,weather
+R1,Anna Salai,120,18,200,45,Clear
+R2,Mount Road,180,12,220,70,Clear
+R3,Guindy Road,90,35,180,15,Clear
+R4,OMR Road,160,15,200,60,Rain
+R5,Velachery Road,70,40,150,10,Clear
+R6,Airport Road,190,10,220,85,Rain
+R7,Adyar Road,110,25,180,30,Clear
+R8,T Nagar Road,175,14,200,75,Clear
