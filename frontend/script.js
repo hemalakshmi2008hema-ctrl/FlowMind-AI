@@ -42,85 +42,162 @@ async function loadDashboard() {
         document.getElementById("lowCongestion").textContent = low;
 
 
-        // Display predictions
+        // Display predictions as visual cards
         document.getElementById("predictionResults").innerHTML =
             predictionData.predictions.map(road => `
-                <p>
-                    <strong>${road.road_name}</strong> :
-                    ${road.congestion} Congestion
-                </p>
+                <div class="prediction-card">
+                    <strong>${road.road_name}</strong>
+
+                    <span class="congestion-badge ${
+                        road.congestion === "High" ? "high-badge" : "low-badge"
+                    }">
+                        ${road.congestion} Congestion
+                    </span>
+                </div>
             `).join("");
-
-
-        // Display diagnosis
+        // Display diagnosis as visual cause tags
         document.getElementById("diagnosisResults").innerHTML =
             diagnosisData.diagnoses.map(road => `
-                <div>
-                    <strong>${road.road_name}</strong>
-                    <p>${road.possible_causes.join(", ")}</p>
-                    <br>
+                <div class="diagnosis-card">
+                    <h3>${road.road_name}</h3>
+
+                    <div class="cause-tags">
+                        ${road.possible_causes.map(cause => `
+                            <span class="cause-tag">${cause}</span>
+                        `).join("")}
+                    </div>
                 </div>
             `).join("");
 
 
         // Display recommended route
         document.getElementById("routeResults").innerHTML = `
-            <p>
-                ${routeData.recommended_route.join(" → ")}
-            </p>
-            <br>
-            <p>${routeData.message}</p>
+            <div class="route-card">
+                <h3>Recommended Route</h3>
+
+                <div class="route-path">
+                    ${routeData.recommended_route.map((road, index) => `
+                        <div class="route-stop">
+                            <span class="route-number">${index + 1}</span>
+                            <strong>${road}</strong>
+                        </div>
+                        ${index < routeData.recommended_route.length - 1
+                            ? '<div class="route-connector"></div>'
+                            : ''}
+                    `).join("")}
+                </div>
+
+                <p class="route-message">${routeData.message}</p>
+            </div>
         `;
 
 
-        // Display SHAP explanations
+        // Display SHAP explanations in visual cards
         document.getElementById("explanationResults").innerHTML =
-            explanationData.explanations.map(road => `
-                <div>
-                    <strong>${road.road_name}</strong>
-                    <pre>${JSON.stringify(road.feature_impact, null, 2)}</pre>
-                    <br>
-                </div>
-            `).join("");
+            explanationData.explanations.map(road => {
 
-        document.getElementById("simulationResults").innerHTML =
-            simulationData.scenarios.map(road => `
-                <div class="simulation-card">
-                    <h3>${road.road_name}</h3>
+                const features = Object.entries(road.feature_impact);
 
-                    <p>Original Queue:
-                        <strong>${road.original_queue}</strong>
-                    </p>
+                const maxImpact = Math.max(
+                    ...features.map(([name, value]) => Math.abs(value)),
+                    0.0001
+                );
 
-                    <p>After Signal Optimization:
-                        <strong>${road.after_signal_optimization}</strong>
-                    </p>
+                return `
+                    <div class="explanation-card">
 
-                    <p>Queue Reduction:
-                        <strong>${road.signal_reduction_percent}%</strong>
-                    </p>
+                        <h3>${road.road_name}</h3>
 
-                    <p>After Route Diversion:
-                        <strong>${road.after_route_diversion}</strong>
-                    </p>
+                        <p class="explanation-subtitle">
+                            Factors influencing congestion prediction
+                        </p>
 
-                    <p>Queue Reduction:
-                        <strong>${road.diversion_reduction_percent}%</strong>
-                    </p>
-                </div>
-            `).join("");
+                        ${features.map(([name, value]) => {
+
+                            const percentage =
+                                (Math.abs(value) / maxImpact) * 100;
+
+                            const positive = value >= 0;
+
+                            const featureName = {
+                                vehicle_count: "Vehicle Count",
+                                avg_speed: "Average Speed",
+                                road_capacity: "Road Capacity",
+                                queue_length: "Queue Length"
+                            }[name] || name;
+
+                            return `
+                                <div class="feature-impact">
+
+                                    <div class="feature-heading">
+                                        <strong>${featureName}</strong>
+                                        <span class="${positive ? 'positive' : 'negative'}">
+                                            ${positive ? '+' : ''}${value.toFixed(4)}
+                                        </span>
+                                    </div>
+
+                                    <div class="impact-track">
+                                        <div class="impact-bar ${positive ? 'positive-bar' : 'negative-bar'}"
+                                            style="width: ${percentage}%">
+                                        </div>
+                                    </div>
+
+                                    <small>
+                                        ${positive
+                                            ? "Pushes towards high congestion"
+                                            : "Pushes away from high congestion"}
+                                    </small>
+
+                                </div>
+                            `;
+                        }).join("")}
+
+                    </div>
+                `;
+            }).join("");
         
+            // Display intervention simulation
+            document.getElementById("simulationResults").innerHTML =
+                simulationData.scenarios.map(road => `
+                    <div class="simulation-card">
+
+                        <h3>${road.road_name}</h3>
+
+                        <div class="simulation-metric">
+                            <span>Original Queue</span>
+                            <strong>${road.original_queue}</strong>
+                        </div>
+
+                        <div class="simulation-metric">
+                            <span>After Signal Optimization</span>
+                            <strong>${road.after_signal_optimization}</strong>
+                        </div>
+
+                        <div class="reduction-label">
+                            ${road.signal_reduction_percent}% reduction
+                        </div>
+
+                        <div class="simulation-metric">
+                            <span>After Route Diversion</span>
+                            <strong>${road.after_route_diversion}</strong>
+                        </div>
+
+                        <div class="reduction-label">
+                            ${road.diversion_reduction_percent}% reduction
+                        </div>
+
+                    </div>
+                `).join("");
+
+
             // Traffic Intervention Comparison Chart
             const roads = simulationData.scenarios;
-
             const ctx = document.getElementById("simulationChart");
 
             new Chart(ctx, {
                 type: "bar",
-
                 data: {
                     labels: roads.map(road => road.road_name),
-
                     datasets: [
                         {
                             label: "Original Queue",
@@ -139,17 +216,14 @@ async function loadDashboard() {
                         }
                     ]
                 },
-
                 options: {
                     responsive: true,
-
                     plugins: {
                         title: {
                             display: true,
                             text: "Traffic Queue Comparison"
                         }
                     },
-
                     scales: {
                         y: {
                             beginAtZero: true,
@@ -161,7 +235,6 @@ async function loadDashboard() {
                     }
                 }
             });
-
     }
 
     catch (error) {
