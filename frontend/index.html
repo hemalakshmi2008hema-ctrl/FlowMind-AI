@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlowMind AI | Traffic Intelligence</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="style.css">
+    <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+</head>
+
+<body>
+
+    <header>
+        <h1>FlowMind AI</h1>
+        <p class="data-notice">
+            Demo Mode: Traffic values and intervention outcomes are simulated
+            for prototype demonstration purposes.
+        </p>
+        <p>Predict. Diagnose. Optimise. Explain.</p>
+    </header>
+
+    <main>
+
+        <section class="welcome">
+            <h2>Traffic Intelligence Dashboard</h2>
+            <p>Monitor road conditions and understand traffic congestion.</p>
+        </section>
+
+        <section class="dashboard">
+
+            <div class="card">
+                <h3>Total Roads</h3>
+                <p id="totalRoads">--</p>
+            </div>
+
+            <div class="card">
+                <h3>High Congestion</h3>
+                <p id="highCongestion">--</p>
+            </div>
+
+            <div class="card">
+                <h3>Low Congestion</h3>
+                <p id="lowCongestion">--</p>
+            </div>
+
+        </section>
+
+        <section class="panel">
+            <h2>Traffic Predictions</h2>
+            <div id="predictionResults">Loading predictions...</div>
+        </section>
+
+        <section class="panel">
+            <h2>Congestion Diagnosis</h2>
+            <div id="diagnosisResults">Loading diagnosis...</div>
+        </section>
+
+        <section class="panel">
+            <h2>Recommended Route</h2>
+            <div id="routeResults">Loading route...</div>
+        </section>
+
+        <section class="panel">
+            <h2>Traffic Intervention Simulator</h2>
+            <p>Compare traffic conditions under different intervention strategies.</p>
+
+            <div id="simulationResults">
+                <p>Loading simulation results...</p>
+            </div>
+            <canvas id="simulationChart"></canvas>
+        </section>
+        <section class="panel">
+            <h2>Live Traffic Map</h2>
+            <p>Visual representation of traffic conditions across roads.</p>
+
+            <div id="trafficMap"></div>
+        </section>
+
+        <section class="panel">
+            <h2>Explainable AI</h2>
+            <div id="explanationResults">Loading explanations...</div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>FlowMind AI | Intelligent Traffic Management</p>
+    </footer>
+
+   
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

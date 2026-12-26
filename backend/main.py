@@ -6,7 +6,10 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from services.traffic_service import get_traffic_data
 from services.prediction_service import train_prediction_model
-
+from services.diagnosis_service import diagnose_traffic
+from services.optimization_service import optimize_route
+from services.explanation_service import explain_prediction
+from services.simulation_service import simulate_intervention
 
 app = FastAPI(
     title="FlowMind AI",
@@ -71,3 +74,40 @@ def predict_traffic():
         })
 
     return {"predictions": results}
+
+@app.get("/diagnose")
+def diagnose_all_traffic():
+
+    traffic_data = get_traffic_data()
+
+    results = []
+
+    for road in traffic_data:
+        diagnosis = diagnose_traffic(road)
+        results.append(diagnosis)
+
+    return {
+        "diagnoses": results
+    }
+
+@app.get("/optimize")
+def optimize_traffic():
+
+    traffic_data = get_traffic_data()
+
+    result = optimize_route(traffic_data)
+
+    return result
+
+@app.get("/explain")
+def explain_traffic():
+
+    result = explain_prediction()
+
+    return result
+
+@app.get("/simulate")
+def simulate_traffic():
+    traffic_data = get_traffic_data()
+    result = simulate_intervention(traffic_data)
+    return result
